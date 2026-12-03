@@ -131,14 +131,16 @@ export function TonesInput({ value, disabled, onChange, wide }: InputProps) {
 }
 
 /**
- * An interval number on a counter, plus one toggle that alters it: min for 2nds,
- * 3rds, 6ths, and 7ths, aug for 4ths, and dim for 5ths. Off means major or perfect.
+ * An interval number on a counter, plus its quality beside it: a maj / min pair for 2nds,
+ * 3rds, 6ths, and 7ths (maj chosen to start), and one toggle for 4ths (aug) and 5ths (dim),
+ * which are perfect when it's off. Unisons and octaves have no quality to choose.
  */
 export function IntervalInput({ value, disabled, onChange, wide, correction }: InputProps) {
   const { altered, number } = parseCounterKey(value);
   const quality = alteredQuality(number);
-  // The toggle stays on as the number changes, except on unisons and octaves, which have none.
-  const setNumber = (next: number) => onChange(counterKey(altered && alteredQuality(next) !== null, next));
+  // The choice carries over only to numbers with the same kind of alteration: min stays min
+  // from a 3rd to a 6th, but a minor 3rd doesn't turn into an augmented 4th.
+  const setNumber = (next: number) => onChange(counterKey(altered && alteredQuality(next) === quality, next));
 
   return (
     <div className="answer-input">
@@ -154,7 +156,24 @@ export function IntervalInput({ value, disabled, onChange, wide, correction }: I
           onChange={setNumber}
         />
         <div className="toggle-group">
-          {quality ? (
+          {quality === 'm' ? (
+            // Major or minor: two buttons, so it's clear that leaving min off means major.
+            <div className="quality-pair" role="radiogroup" aria-label="Quality">
+              {[false, true].map((minor) => (
+                <button
+                  key={String(minor)}
+                  type="button"
+                  role="radio"
+                  className="toggle"
+                  aria-checked={altered === minor}
+                  disabled={disabled}
+                  onClick={() => onChange(counterKey(minor, number))}
+                >
+                  {minor ? 'min' : 'maj'}
+                </button>
+              ))}
+            </div>
+          ) : quality ? (
             <button
               type="button"
               className="toggle"
@@ -177,7 +196,7 @@ export function IntervalInput({ value, disabled, onChange, wide, correction }: I
           )}
         </div>
       </div>
-      <p className="answer-input-caption">Leave the toggle off for major or perfect.</p>
+      <p className="answer-input-caption">4ths and 5ths are perfect unless aug or dim is on.</p>
     </div>
   );
 }

@@ -24,8 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   you that an interval minus itself equals a unison.
 - Input settings, before Note names: answer intervals and tones with buttons or with counters.
   - Tone counter: whole tones up or down, plus a +½ toggle.
-  - Interval counter: the interval number up or down, plus one toggle (min on 2nds, 3rds, 6ths, and 7ths,
-    aug on 4ths, dim on 5ths). Above it, it shows the full name of the interval being built, such as
+  - Interval counter: the interval number up or down, plus its quality beside it: maj / min buttons on
+    2nds, 3rds, 6ths, and 7ths (maj chosen to start), and an aug toggle on 4ths and a dim toggle on 5ths
+    (perfect when off). Above it, it shows the full name of the interval being built, such as
     "Perfect 5th" (or just "Unison", "Octave", "Double octave").
   - When an answer can be bigger than an octave, a corner button jumps an octave: +6 / +7 in the top
     corner, and −6 / −7 in the bottom corner once you're past the octave.

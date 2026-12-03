@@ -1567,15 +1567,27 @@ p {
   transition: background-color 0.15s, border-color 0.15s;
 }
 
-.toggle[aria-pressed='true'] {
+.toggle[aria-pressed='true'],
+.toggle[aria-checked='true'] {
   background: var(--accent-soft);
   border-color: var(--accent);
   color: var(--accent);
 }
 
+/* maj / min for 2nds, 3rds, 6ths, and 7ths: two buttons stacked beside the counter. */
+.quality-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.left-handed .quality-pair {
+  align-items: flex-end;
+}
+
 @media (hover: hover) {
   .counter-arrow:hover:not(:disabled),
-  .toggle:hover:not(:disabled):not([aria-pressed='true']) {
+  .toggle:hover:not(:disabled):not([aria-pressed='true']):not([aria-checked='true']) {
     background: var(--accent-soft);
   }
 }
