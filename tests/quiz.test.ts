@@ -268,6 +268,7 @@ describe('answer inputs', () => {
     kind: 'interval',
     answerKey,
     acceptSameSize,
+    answerNames: '',
   });
 
   it('treats no quality as major or perfect', () => {

@@ -178,6 +178,8 @@ export interface IntervalPart extends PartBase {
   challenge?: Challenge;
   /** The answer can be more than an octave, so the counter gets a ±7 octave button. */
   wide?: boolean;
+  /** The right answers by name, such as "Augmented 4th or Diminished 5th", to show over a wrong one. */
+  answerNames: string;
 }
 
 /**

@@ -1097,37 +1097,50 @@ p {
 
 
 /* Questions answered with one tap have nothing here until they are answered. */
-.feedback-slot.is-empty {
-  display: none;
-}
-
-.feedback {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px 16px;
-  border-radius: var(--radius);
-  border: 1px solid;
-}
-
-.feedback.is-correct {
-  background: var(--good-soft);
+/* After Check, the same button becomes Next, coloured by the result. */
+.check-button.is-correct,
+.check-button.is-correct:hover:not(:disabled) {
+  background: var(--good);
   border-color: var(--good);
+  color: #0f1a04;
 }
 
-.feedback.is-wrong {
-  background: var(--bad-soft);
+.check-button.is-wrong,
+.check-button.is-wrong:hover:not(:disabled) {
+  background: var(--bad);
   border-color: var(--bad);
+  color: #2a0808;
 }
 
-.feedback.is-partial {
-  background: var(--partial-soft);
+.check-button.is-partial,
+.check-button.is-partial:hover:not(:disabled) {
+  background: var(--partial);
   border-color: var(--partial);
+  color: #2a2205;
 }
 
-.feedback-text {
-  font-weight: 500;
+/* Notes after checking, such as a no-point switch or the right number of tones: plain text under the answer. */
+.answer-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+
+.answer-note {
+  font-weight: 600;
+}
+
+.answer-note.is-correct {
+  color: var(--good);
+}
+
+.answer-note.is-wrong {
+  color: var(--bad);
+}
+
+.answer-note.is-partial {
+  color: var(--partial);
 }
 
 /* Results */
@@ -1247,7 +1260,7 @@ p {
 }
 
 /*
- * Results screen: Play again and Change settings sit at the bottom of the screen, like
+ * Results screen: Play again and Back to menu sit at the bottom of the screen, like
  * Start on the settings screen. Short results leave space above them; long ones scroll
  * underneath while the buttons stay pinned.
  */
@@ -1457,6 +1470,45 @@ p {
   color: var(--muted);
 }
 
+/*
+ * A wrong interval: the given answer struck through in red, and the right one written just
+ * above it, like a teacher's correction. The correction sits in the box's top padding
+ * (absolutely positioned), so the box doesn't change size.
+ */
+.interval-readout {
+  position: relative;
+}
+
+.interval-readout-given {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+}
+
+.is-corrected .interval-readout-given,
+.is-corrected .interval-readout-name {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--bad);
+  text-decoration-thickness: 3px;
+}
+
+.interval-readout-correction {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 4px);
+  transform: translateX(-50%);
+  /* As wide as it needs, not as narrow as the struck answer under it: always one line. */
+  white-space: nowrap;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--good);
+  text-align: center;
+}
+
 .answer-input-caption {
   font-size: 0.875rem;
   color: var(--muted);
@@ -1645,12 +1697,6 @@ p {
 
   .choice-label {
     font-size: 1rem;
-  }
-
-  .feedback {
-    flex-direction: column;
-    align-items: stretch;
-    text-align: center;
   }
 }
 

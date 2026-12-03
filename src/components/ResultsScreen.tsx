@@ -97,7 +97,7 @@ export function ResultsScreen({ records, timing, onPlayAgain, onChangeSettings }
 
       <div className="actions results-actions">
         <button type="button" className="button ghost large" onClick={onChangeSettings}>
-          Change settings
+          Back to menu
         </button>
         <button type="button" className="button primary large" onClick={onPlayAgain}>
           Play again

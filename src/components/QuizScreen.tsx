@@ -62,10 +62,6 @@ export function QuizScreen({ settings, onFinish }: QuizScreenProps) {
   const limitMs = settings.sprintSeconds * 1000;
   const total = sprint || settings.unlimited ? null : settings.count;
   const multiPart = question.parts.length > 1;
-  // Tone and interval counters, as opposed to rows of answer buttons.
-  const usesCounter = question.parts.some((part) => part.kind !== 'choice');
-  // A single row of buttons is checked on tap; anything else waits for the Check button.
-  const needsCheckButton = multiPart || usesCounter;
   const complete = question.parts.every((part) => part.id in selections);
   const lastRecord = records[records.length - 1];
   // A sprint loses a life for each wrong answer (not for a no-point respelling) and ends at none.
@@ -150,11 +146,10 @@ export function QuizScreen({ settings, onFinish }: QuizScreenProps) {
     });
   }
 
+  // Every answer waits for Check, so a mis-tap can still be changed.
   function select(part: AnswerPart, key: string) {
     if (checked) return;
-    const chosen = { ...selections, [part.id]: key };
-    if (needsCheckButton) setState({ ...state, selections: chosen });
-    else check(chosen);
+    setState({ ...state, selections: { ...selections, [part.id]: key } });
   }
 
   function next() {
@@ -192,7 +187,7 @@ export function QuizScreen({ settings, onFinish }: QuizScreenProps) {
               type="button"
               className={`choice ${choiceState(part, choice)}`}
               aria-label={choice.longLabel ?? choice.label}
-              aria-pressed={needsCheckButton && !checked ? selections[part.id] === choice.key : undefined}
+              aria-pressed={!checked ? selections[part.id] === choice.key : undefined}
               style={choice.row ? { gridRow: choice.row, gridColumn: choice.column } : undefined}
               disabled={checked}
               onClick={() => select(part, choice.key)}
@@ -212,6 +207,8 @@ export function QuizScreen({ settings, onFinish }: QuizScreenProps) {
       disabled: checked,
       onChange: (key: string) => select(part, key),
       wide: part.wide,
+      // A wrong interval gets struck through, with the right one written above it.
+      correction: grade === 'wrong' && part.kind === 'interval' ? part.answerNames : undefined,
     };
     return (
       <div className={`answer-input-frame ${result}`}>
@@ -227,6 +224,9 @@ export function QuizScreen({ settings, onFinish }: QuizScreenProps) {
   }
 
   const completed = checked ? number : number - 1;
+  const outcome =
+    !checked || !lastRecord ? '' : lastRecord.correct ? 'correct' : lastRecord.noPoint ? 'partial' : 'wrong';
+  const notes = checked ? answerNotes(question, lastRecord, outOfLives) : [];
 
   return (
     <div className={`quiz ${compact ? 'compact' : ''} ${settings.input.leftHanded ? 'left-handed' : ''}`}>
@@ -279,47 +279,25 @@ export function QuizScreen({ settings, onFinish }: QuizScreenProps) {
         {question.badge && <p className="prompt-badge">{question.badge}</p>}
       </section>
 
-      {/* Check and the feedback sit above the answer, so Check and Next are always in the same spot. */}
-      <div className={`feedback-slot ${needsCheckButton || checked ? '' : 'is-empty'}`} aria-live="polite">
-        {!checked && needsCheckButton && (
-          <div className="check-row">
-            {!complete && <span className="setting-help">Pick an answer in each row.</span>}
-            <button
-              type="button"
-              className="button primary check-button"
-              disabled={!complete}
-              onClick={() => check(selections)}
-            >
-              Check
-            </button>
-          </div>
-        )}
-        {checked && lastRecord && (
-          <div
-            className={`feedback ${lastRecord.correct ? 'is-correct' : lastRecord.noPoint ? 'is-partial' : 'is-wrong'}`}
+      {/*
+        One button, always in the same spot: Check, then Next in the colour of the result.
+        The answer itself shows on the buttons or the counter, with any notes under it.
+      */}
+      <div className="feedback-slot">
+        <div className="check-row">
+          {!checked && !complete && (
+            <span className="setting-help">{multiPart ? 'Pick an answer in each row.' : 'Pick an answer.'}</span>
+          )}
+          <button
+            ref={nextButton}
+            type="button"
+            className={`button primary check-button ${checked ? `is-${outcome}` : ''}`}
+            disabled={!checked && !complete}
+            onClick={checked ? next : () => check(selections)}
           >
-            <p className="feedback-text">
-              {lastRecord.correct ? (
-                <>
-                  Correct! <strong>{question.answerLabel}</strong>
-                </>
-              ) : lastRecord.noPoint ? (
-                <>
-                  You got it right, but you switched when you didn't need to, so no point. The answer is{' '}
-                  <strong>{question.answerLabel}</strong>.
-                </>
-              ) : (
-                <>
-                  Not quite. You said {lastRecord.given}; the answer is <strong>{question.answerLabel}</strong>.
-                  {outOfLives && <> That was your last life.</>}
-                </>
-              )}
-            </p>
-            <button ref={nextButton} type="button" className="button primary" onClick={next}>
-              {isLast ? 'See results' : 'Next'}
-            </button>
-          </div>
-        )}
+            {!checked ? 'Check' : isLast ? 'See results' : 'Next'}
+          </button>
+        </div>
       </div>
 
       {question.parts.map((part) => (
@@ -328,6 +306,34 @@ export function QuizScreen({ settings, onFinish }: QuizScreenProps) {
           {renderPart(part)}
         </div>
       ))}
+
+      {checked && notes.length > 0 && (
+        <div className="answer-notes" aria-live="polite">
+          {notes.map((note) => (
+            <p key={note} className={`answer-note is-${outcome}`}>
+              {note}
+            </p>
+          ))}
+        </div>
+      )}
     </div>
   );
+}
+
+/** Short notes under the answer after checking, for what the buttons and counters can't show. */
+function answerNotes(question: Question, record: AnswerRecord | undefined, outOfLives: boolean): string[] {
+  if (!record) return [];
+  const notes: string[] = [];
+  if (record.noPoint) notes.push("Right size, but you switched when you didn't need to, so no point.");
+  if (!record.correct && !record.noPoint) {
+    for (const part of question.parts) {
+      // The tone counter has no spot for the right answer yet, so it's written out.
+      if (part.kind === 'tones') notes.push(`The answer is ${question.answerLabel}.`);
+      if (part.kind === 'interval' && part.challenge && !part.answerKey.startsWith(part.challenge.preset)) {
+        notes.push(`There's no ${part.challenge.preset === 'A' ? 'augmented' : 'diminished'} way to spell it.`);
+      }
+    }
+  }
+  if (outOfLives) notes.push('That was your last life.');
+  return notes;
 }

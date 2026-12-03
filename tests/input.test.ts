@@ -33,7 +33,7 @@ function choicesOf(part: AnswerPart): Choice[] {
 }
 
 function interval(answerKey: string): AnswerPart {
-  return { id: 'answer', label: 'Answer', kind: 'interval', answerKey };
+  return { id: 'answer', label: 'Answer', kind: 'interval', answerKey, answerNames: '' };
 }
 
 function challenge(preset: 'A' | 'd', answer: string, semitones: number): AnswerPart {
@@ -43,6 +43,7 @@ function challenge(preset: 'A' | 'd', answer: string, semitones: number): Answer
     kind: 'interval',
     answerKey: answer,
     challenge: { preset, excluded: [answer], semitones },
+    answerNames: '',
   };
 }
 

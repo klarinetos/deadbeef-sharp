@@ -30,8 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - When an answer can be bigger than an octave, a corner button jumps an octave: +6 / +7 in the top
     corner, and −6 / −7 in the bottom corner once you're past the octave.
   - The counter sits centred in the answer box, with its toggles to the side.
-  - Counter answers are submitted with a Check button. On phones it's bigger and sits above the answer,
-    aligned right, where the feedback and Next button then appear.
+  - On phones the Check button is bigger and sits above the answer, aligned right.
   - A Left-handed switch mirrors the answer area: Check and the counter toggles go on the left, and the
     octave button on the right.
 - Challenging mode for the interval counter: some questions ask for the answer respelled as an augmented or
@@ -41,11 +40,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - New look: dark and teal, always dark. Correct answers show in lime, wrong ones in red.
+- Every answer, buttons included, is submitted with Check, so a mis-tap can be changed. After checking,
+  Check turns into Next, coloured green, red, or yellow (right but no point), with no feedback box: the
+  right button lights up green, a wrong interval on the counter is struck through with the right one
+  written above it, and notes (such as the right number of tones) appear as plain text under the answer.
 - New logo: a bull skull with a ♯ eye, next to the title on the main menu and as the app icon (on every
   Android version, with a line-drawing version for themed icons), the browser tab icon, and the launch
   screen.
 - Bigger logo, and a bigger solid-teal ▶ Start button pinned to the bottom of the screen. On the results
-  screen, Change settings and Play again are pinned to the bottom the same way.
+  screen, Back to menu and Play again are pinned to the bottom the same way.
 - On phones, a question too tall for the screen switches to a compact layout (smaller logo, tighter
   spacing) so it fits without scrolling, such as a chord question with 7ths.
 - On/off settings use toggle switches, such as "Include 7ths" for Degree to chord.

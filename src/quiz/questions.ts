@@ -25,7 +25,7 @@ import {
   type TriadQuality,
 } from '../theory/keys';
 import { noteKey, noteName, notesFor, type AccidentalSet, type Naming } from '../theory/notes';
-import { respellings } from './answers';
+import { intervalNames, respellings } from './answers';
 import { RANGE_MAX_NUMBER, selectedIntervals, toneIntervals } from './modeOptions';
 import type {
   AnswerPart,
@@ -141,10 +141,10 @@ function intervalAnswer(
             answerKey: options[required][0],
             challenge: { preset, excluded, semitones: answer.semitones },
             wide,
+            answerNames: namesOf(options[required]),
           },
         ],
-        answerLabel:
-          required === preset ? label : `${label}. There's no ${QUALITY_WORDS[preset]} way to spell it`,
+        answerLabel: required === preset ? label : `${label}. There's no ${QUALITY_WORDS[preset]} way to spell it`,
         badge: `Challenge: answer with ${preset === 'A' ? 'an' : 'a'} ${QUALITY_WORDS[preset]} interval. Switch only if there isn't one.`,
       };
     }
@@ -152,10 +152,23 @@ function intervalAnswer(
 
   return {
     parts: [
-      { id: 'answer', label: 'Answer', kind: 'interval', answerKey: answer.id, acceptSameSize: sizeOnly, wide },
+      {
+        id: 'answer',
+        label: 'Answer',
+        kind: 'interval',
+        answerKey: answer.id,
+        acceptSameSize: sizeOnly,
+        wide,
+        answerNames: namesOf(plainAnswers.map((interval) => interval.id)),
+      },
     ],
     answerLabel: plainAnswers.map(intervalLabel).join(' or '),
   };
+}
+
+/** "Major 3rd", or "Augmented 4th or Diminished 5th": interval keys by their full names. */
+function namesOf(keys: readonly string[]): string {
+  return keys.map((key) => intervalNames(key)?.name ?? key).join(' or ');
 }
 
 export type Operation = 'add' | 'subtract';
@@ -193,7 +206,8 @@ export function arithmeticProblems(operation: Operation, options: ArithmeticOpti
 
 function arithmeticQuestion(operation: Operation, settings: Settings, rng: Rng): Question {
   const withArticle = (name: string) => `${/^[aeiou]/.test(name) ? 'an' : 'a'} ${name}`;
-  const options = operation === 'add' ? settings.modeOptions.intervalAddition : settings.modeOptions.intervalSubtraction;
+  const options =
+    operation === 'add' ? settings.modeOptions.intervalAddition : settings.modeOptions.intervalSubtraction;
   const { a, b, result } = pick(arithmeticProblems(operation, options), rng);
   const sign = operation === 'add' ? '+' : '−';
   const word = operation === 'add' ? 'plus' : 'minus';
@@ -212,11 +226,7 @@ function arithmeticQuestion(operation: Operation, settings: Settings, rng: Rng):
   };
 }
 
-function pickSpelledInterval(
-  accidentals: AccidentalSet,
-  intervals: readonly Interval[],
-  rng: Rng,
-): SpelledInterval {
+function pickSpelledInterval(accidentals: AccidentalSet, intervals: readonly Interval[], rng: Rng): SpelledInterval {
   const allowed = new Set(intervals.map((interval) => interval.id));
   return pick(
     spelledIntervals(accidentals).filter((pair) => allowed.has(pair.interval.id)),
@@ -227,8 +237,7 @@ function pickSpelledInterval(
 /** Note buttons laid out with one column per letter and one row per accidental, sharps on top. */
 export function noteChoices(accidentals: AccidentalSet, naming: Naming): Choice[] {
   const rowOrder = [1, 0, -1].filter(
-    (accidental) =>
-      !(accidental === 1 && accidentals === 'flats') && !(accidental === -1 && accidentals === 'sharps'),
+    (accidental) => !(accidental === 1 && accidentals === 'flats') && !(accidental === -1 && accidentals === 'sharps'),
   );
   return notesFor(accidentals).map((note) => ({
     key: noteKey(note),
@@ -366,8 +375,7 @@ export function makeQuestion(modeId: ModeId, settings: Settings, rng: Rng): Ques
       // Beyond an octave, the same two note names could be a 3rd or a 10th apart, so show octave numbers.
       const withOctaves = options.notesToTones.range !== 'octave';
       const rootName = noteName(root, naming) + (withOctaves ? ROOT_OCTAVE : '');
-      const upperName =
-        noteName(upper, naming) + (withOctaves ? ROOT_OCTAVE + octavesCrossed(root, interval) : '');
+      const upperName = noteName(upper, naming) + (withOctaves ? ROOT_OCTAVE + octavesCrossed(root, interval) : '');
       return {
         modeId,
         intervalId: interval.id,
@@ -405,7 +413,12 @@ export function makeQuestion(modeId: ModeId, settings: Settings, rng: Rng): Ques
       // 3 tones that's A4 or d5, picked at random. The counter accepts any interval of the right size.
       const sizes = [...new Set(intervals.map((candidate) => candidate.semitones))];
       const buttons = sizes.map((size) =>
-        size === interval.semitones ? interval : pick(intervals.filter((candidate) => candidate.semitones === size), rng),
+        size === interval.semitones
+          ? interval
+          : pick(
+              intervals.filter((candidate) => candidate.semitones === size),
+              rng,
+            ),
       );
       return {
         modeId,

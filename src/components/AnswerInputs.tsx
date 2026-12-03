@@ -63,6 +63,8 @@ interface InputProps {
   onChange: (value: string) => void;
   /** The answer can be more than an octave: show a button that jumps up or down an octave. */
   wide?: boolean;
+  /** After a wrong answer: the right answer, written over the struck-through one. */
+  correction?: string;
 }
 
 interface OctaveButtonProps {
@@ -132,7 +134,7 @@ export function TonesInput({ value, disabled, onChange, wide }: InputProps) {
  * An interval number on a counter, plus one toggle that alters it: min for 2nds,
  * 3rds, 6ths, and 7ths, aug for 4ths, and dim for 5ths. Off means major or perfect.
  */
-export function IntervalInput({ value, disabled, onChange, wide }: InputProps) {
+export function IntervalInput({ value, disabled, onChange, wide, correction }: InputProps) {
   const { altered, number } = parseCounterKey(value);
   const quality = alteredQuality(number);
   // The toggle stays on as the number changes, except on unisons and octaves, which have none.
@@ -140,7 +142,7 @@ export function IntervalInput({ value, disabled, onChange, wide }: InputProps) {
 
   return (
     <div className="answer-input">
-      <IntervalReadout value={value} />
+      <IntervalReadout value={value} correction={correction} />
       <div className="answer-input-controls">
         <Counter
           label="Interval number"
@@ -166,7 +168,12 @@ export function IntervalInput({ value, disabled, onChange, wide }: InputProps) {
             <span className="toggle toggle-placeholder" aria-hidden="true" />
           )}
           {wide && (
-            <OctaveButton step={7} down={number >= 8} disabled={disabled} onJump={(delta) => setNumber(number + delta)} />
+            <OctaveButton
+              step={7}
+              down={number >= 8}
+              disabled={disabled}
+              onJump={(delta) => setNumber(number + delta)}
+            />
           )}
         </div>
       </div>
@@ -187,14 +194,14 @@ interface ChallengeInputProps extends InputProps {
  * quality with a switch button. After switching, the preset quality is shown
  * crossed out next to the new one.
  */
-export function ChallengeInput({ value, disabled, preset, onChange, wide }: ChallengeInputProps) {
+export function ChallengeInput({ value, disabled, preset, onChange, wide, correction }: ChallengeInputProps) {
   const { quality, number } = parseChallengeKey(value);
   const switched = quality !== preset;
   const other = preset === 'A' ? 'd' : 'A';
 
   return (
     <div className="answer-input">
-      <IntervalReadout value={value} />
+      <IntervalReadout value={value} correction={correction} />
       <div className="answer-input-controls">
         <Counter
           label="Interval number"
@@ -213,7 +220,11 @@ export function ChallengeInput({ value, disabled, preset, onChange, wide }: Chal
           <button
             type="button"
             className="switch-button"
-            aria-label={switched ? `Switch back to ${QUALITY_NAMES[preset].toLowerCase()}` : `Switch to ${QUALITY_NAMES[other].toLowerCase()}`}
+            aria-label={
+              switched
+                ? `Switch back to ${QUALITY_NAMES[preset].toLowerCase()}`
+                : `Switch to ${QUALITY_NAMES[other].toLowerCase()}`
+            }
             aria-pressed={switched}
             disabled={disabled}
             onClick={() => onChange(`${switched ? preset : other}${number}`)}
@@ -230,7 +241,9 @@ export function ChallengeInput({ value, disabled, preset, onChange, wide }: Chal
           )}
         </div>
       </div>
-      <p className="answer-input-caption">Switch only if there's no {QUALITY_NAMES[preset].toLowerCase()} way to spell it.</p>
+      <p className="answer-input-caption">
+        Switch only if there's no {QUALITY_NAMES[preset].toLowerCase()} way to spell it.
+      </p>
     </div>
   );
 }
@@ -239,13 +252,17 @@ export function ChallengeInput({ value, disabled, preset, onChange, wide }: Chal
  * The proper name of the interval being built, such as "Perfect 5th", so the user
  * learns the right names while answering. A 5th is never "major".
  */
-function IntervalReadout({ value }: { value: string }) {
+function IntervalReadout({ value, correction }: { value: string; correction?: string }) {
   const names = intervalNames(value);
   if (!names) return null;
   return (
-    <p className="interval-readout" aria-live="polite">
-      <span className="interval-readout-name">{names.name}</span>
-      {!names.valid && <span className="interval-readout-note">not an interval</span>}
+    <p className={`interval-readout ${correction ? 'is-corrected' : ''}`} aria-live="polite">
+      {/* Written above the struck-through answer, in the box's top padding, so nothing moves. */}
+      {correction && <span className="interval-readout-correction">{correction}</span>}
+      <span className="interval-readout-given">
+        <span className="interval-readout-name">{names.name}</span>
+        {!names.valid && <span className="interval-readout-note">not an interval</span>}
+      </span>
     </p>
   );
 }
