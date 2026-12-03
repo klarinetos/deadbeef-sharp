@@ -277,7 +277,10 @@ describe('answer inputs', () => {
     expect(isCorrect(part('m3'), '3')).toBe(false);
     expect(isCorrect(part('m3'), 'm3')).toBe(true);
     expect(isCorrect(part('A4'), 'A4')).toBe(true);
-    expect(isCorrect(part('d5'), 'A4')).toBe(false);
+    // An augmented 4th and a diminished 5th count as the same answer.
+    expect(isCorrect(part('d5'), 'A4')).toBe(true);
+    expect(isCorrect(part('A4'), 'd5')).toBe(true);
+    expect(isCorrect(part('d5'), 'P5')).toBe(false);
   });
 
   it('marks impossible intervals wrong and says so', () => {

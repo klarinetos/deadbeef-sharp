@@ -159,16 +159,23 @@ function intervalAnswer(
         answerKey: answer.id,
         acceptSameSize: sizeOnly,
         wide,
-        answerNames: namesOf(plainAnswers.map((interval) => interval.id)),
+        answerNames: counterNames(plainAnswers.map((interval) => interval.id)),
       },
     ],
     answerLabel: plainAnswers.map(intervalLabel).join(' or '),
   };
 }
 
-/** "Major 3rd", or "Augmented 4th or Diminished 5th": interval keys by their full names. */
+/** "Major 3rd", or "Minor 3rd or Augmented 2nd": interval keys by their full names. */
 function namesOf(keys: readonly string[]): string {
   return keys.map((key) => intervalNames(key)?.name ?? key).join(' or ');
+}
+
+/** The counter enters the tritone as a diminished 5th, so the correction names it that way. */
+const AS_ENTERED: Record<string, string> = { A4: 'd5', A11: 'd12' };
+
+function counterNames(keys: readonly string[]): string {
+  return namesOf([...new Set(keys.map((key) => AS_ENTERED[key] ?? key))]);
 }
 
 export type Operation = 'add' | 'subtract';

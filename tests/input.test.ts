@@ -48,9 +48,9 @@ function challenge(preset: 'A' | 'd', answer: string, semitones: number): Answer
 }
 
 describe('interval counter toggle', () => {
-  it('is min for 2nds, 3rds, 6ths, and 7ths, aug for 4ths, dim for 5ths, and absent for unisons and octaves', () => {
+  it('is min for 2nds, 3rds, 6ths, and 7ths, dim for 5ths, and absent for 4ths, unisons, and octaves', () => {
     expect([2, 3, 6, 7, 9, 10, 13, 14].map(alteredQuality)).toEqual(Array(8).fill('m'));
-    expect([4, 11].map(alteredQuality)).toEqual(['A', 'A']);
+    expect([4, 11].map(alteredQuality)).toEqual([null, null]);
     expect([5, 12].map(alteredQuality)).toEqual(['d', 'd']);
     expect([1, 8, 15].map(alteredQuality)).toEqual([null, null, null]);
   });
@@ -59,7 +59,7 @@ describe('interval counter toggle', () => {
     expect(intervalNames(counterKey(false, 5))).toEqual({ name: 'Perfect 5th', symbol: 'P5', valid: true });
     expect(intervalNames(counterKey(false, 3))).toEqual({ name: 'Major 3rd', symbol: 'M3', valid: true });
     expect(intervalNames(counterKey(true, 3))?.name).toBe('Minor 3rd');
-    expect(intervalNames(counterKey(true, 4))?.name).toBe('Augmented 4th');
+    expect(intervalNames(counterKey(true, 4))?.name).toBe('Perfect 4th'); // no aug 4th on the counter
     expect(intervalNames(counterKey(true, 5))?.name).toBe('Diminished 5th');
     expect(intervalNames(counterKey(false, 8))?.name).toBe('Octave');
     expect(intervalNames(counterKey(false, 15))?.name).toBe('Double octave');
@@ -71,11 +71,14 @@ describe('interval counter toggle', () => {
 
   it('builds keys the grader understands', () => {
     expect(counterKey(true, 3)).toBe('m3');
-    expect(counterKey(true, 4)).toBe('A4');
+    expect(counterKey(true, 4)).toBe('4');
     expect(counterKey(true, 5)).toBe('d5');
     expect(counterKey(false, 5)).toBe('5');
     expect(isCorrect(interval('m3'), counterKey(true, 3))).toBe(true);
-    expect(isCorrect(interval('A11'), counterKey(true, 11))).toBe(true);
+    // The counter has no aug 4th: the tritone is entered as a diminished 5th (or 12th), which counts.
+    expect(isCorrect(interval('A4'), counterKey(true, 5))).toBe(true);
+    expect(isCorrect(interval('A11'), counterKey(true, 12))).toBe(true);
+    expect(isCorrect(interval('A4'), counterKey(false, 4))).toBe(false);
     expect(isCorrect(interval('P5'), counterKey(false, 5))).toBe(true);
     expect(isCorrect(interval('M6'), counterKey(true, 6))).toBe(false);
   });

@@ -132,8 +132,9 @@ export function TonesInput({ value, disabled, onChange, wide }: InputProps) {
 
 /**
  * An interval number on a counter, plus its quality beside it: a maj / min pair for 2nds,
- * 3rds, 6ths, and 7ths (maj chosen to start), and one toggle for 4ths (aug) and 5ths (dim),
- * which are perfect when it's off. Unisons and octaves have no quality to choose.
+ * 3rds, 6ths, and 7ths (maj chosen to start), and a dim toggle for 5ths, which are perfect
+ * when it's off. 4ths, unisons, and octaves have no quality to choose: the tritone is entered
+ * as a diminished 5th, which also answers an augmented 4th.
  */
 export function IntervalInput({ value, disabled, onChange, wide, correction }: InputProps) {
   const { altered, number } = parseCounterKey(value);
@@ -196,7 +197,6 @@ export function IntervalInput({ value, disabled, onChange, wide, correction }: I
           )}
         </div>
       </div>
-      <p className="answer-input-caption">4ths and 5ths are perfect unless aug or dim is on.</p>
     </div>
   );
 }

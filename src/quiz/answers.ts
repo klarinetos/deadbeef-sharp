@@ -24,16 +24,21 @@ export type AlteredQuality = 'm' | 'A' | 'd';
 export const ALTERED_LABELS: Record<AlteredQuality, string> = { m: 'min', A: 'aug', d: 'dim' };
 
 /**
- * What the counter's toggle does at each number. 2nds, 3rds, 6ths, and 7ths can
- * be made minor; 4ths can be made augmented and 5ths diminished, since A4 and d5
- * are the only altered intervals the trainer uses. Unisons and octaves have no toggle.
+ * What the counter's toggle does at each number. 2nds, 3rds, 6ths, and 7ths can be made
+ * minor, and 5ths diminished. The tritone is always entered as a diminished 5th (the more
+ * common name), and it also answers questions whose answer is an augmented 4th, so 4ths
+ * have no toggle. Unisons and octaves have none either.
  */
 export function alteredQuality(number: number): AlteredQuality | null {
   const simple = ((number - 1) % 7) + 1;
-  if (simple === 1) return null;
-  if (simple === 4) return 'A';
+  if (simple === 1 || simple === 4) return null;
   if (simple === 5) return 'd';
   return 'm';
+}
+
+/** A tritone (3 tones, or an octave plus 3): an augmented 4th or diminished 5th, which count as the same. */
+function isTritone(semitones: number | undefined): boolean {
+  return semitones !== undefined && semitones % 12 === 6;
 }
 
 /** The key for a counter answer: "3" for a major 3rd, "m3" for a minor one, "A4" for an augmented 4th. */
@@ -105,7 +110,8 @@ export function gradeAnswer(part: AnswerPart, key: string | undefined): Grade {
 
   const expected = resolveInterval(part.answerKey);
   if (!expected) return 'wrong';
-  if (part.acceptSameSize) {
+  // An augmented 4th and a diminished 5th answer each other: the counter only makes the d5.
+  if (part.acceptSameSize || isTritone(intervalSize(expected.quality, expected.number))) {
     return givenSize !== undefined && givenSize === intervalSize(expected.quality, expected.number)
       ? 'correct'
       : 'wrong';
