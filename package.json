@@ -1,7 +1,7 @@
 {
   "name": "deadbeef-sharp",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "DEADBEEF♯: a music theory trainer for intervals, notes, and tones.",
   "license": "UNLICENSED",
   "type": "module",

@@ -32,7 +32,7 @@ export function ModeCard({ mode, selected, summary, onToggle, onOpenOptions }: M
   );
 }
 
-function GearIcon() {
+export function GearIcon() {
   return (
     <svg
       viewBox="0 0 24 24"

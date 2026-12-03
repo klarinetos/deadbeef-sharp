@@ -1,4 +1,3 @@
-import { useEffect, useId, useRef } from 'react';
 import { SIMPLE_INTERVALS } from '../theory/intervals';
 import { DEGREES, type MinorForm } from '../theory/keys';
 import {
@@ -7,12 +6,14 @@ import {
   NUMBER_FILTERS,
   RANGE_LABELS,
   TONE_RANGES,
+  isArithmeticMode,
   isIntervalMode,
   pluralOrdinal,
   toneIntervals,
 } from '../quiz/modeOptions';
 import { modeTitle } from '../quiz/modes';
 import type {
+  ArithmeticOptions,
   ChordOptions,
   IntervalOptions,
   KeySetting,
@@ -22,7 +23,9 @@ import type {
   ToneOptions,
   ToneRange,
 } from '../quiz/types';
+import { Dialog } from './Dialog';
 import { OptionGroup, type Option } from './OptionGroup';
+import { Switch } from './Switch';
 
 const RANGE_DESCRIPTIONS: Record<ToneRange, string> = {
   octave: '2nds up to 7ths.',
@@ -46,30 +49,8 @@ interface ModeOptionsDialogProps {
 }
 
 export function ModeOptionsDialog({ modeId, options, onChange, onClose }: ModeOptionsDialogProps) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-
-  useEffect(() => {
-    const element = dialog.current;
-    if (element && !element.open) element.showModal();
-  }, []);
-
   return (
-    <dialog
-      ref={dialog}
-      className="dialog"
-      aria-labelledby={titleId}
-      onClose={onClose}
-      onClick={(event) => {
-        // A click on the dialog element itself is a click on the backdrop.
-        if (event.target === dialog.current) dialog.current.close();
-      }}
-    >
-      <div className="dialog-body">
-        <h2 className="dialog-title" id={titleId}>
-          {modeTitle(modeId)} options
-        </h2>
-
+    <Dialog title={`${modeTitle(modeId)} options`} onClose={onClose}>
         {isIntervalMode(modeId) ? (
           <IntervalPicker value={options[modeId]} onChange={(value) => onChange({ ...options, [modeId]: value })} />
         ) : modeId === 'degreeToChord' ? (
@@ -77,20 +58,40 @@ export function ModeOptionsDialog({ modeId, options, onChange, onClose }: ModeOp
             value={options.degreeToChord}
             onChange={(value) => onChange({ ...options, degreeToChord: value })}
           />
+        ) : isArithmeticMode(modeId) ? (
+          <ArithmeticOptionsPicker
+            value={options[modeId]}
+            onChange={(value) => onChange({ ...options, [modeId]: value })}
+          />
         ) : (
           <ToneOptionsPicker
             value={options[modeId]}
             onChange={(value) => onChange({ ...options, [modeId]: value })}
           />
         )}
+    </Dialog>
+  );
+}
 
-        <div className="dialog-actions">
-          <button type="button" className="button primary" onClick={() => dialog.current?.close()}>
-            Done
-          </button>
-        </div>
-      </div>
-    </dialog>
+function ArithmeticOptionsPicker({
+  value,
+  onChange,
+}: {
+  value: ArithmeticOptions;
+  onChange: (value: ArithmeticOptions) => void;
+}) {
+  const wide = value.range === 'twoOctaves';
+  return (
+    <Switch
+      label="Go past the octave"
+      description={
+        wide
+          ? 'Intervals up to 14ths, skipping the octave, such as P12 − M3. Both intervals and the answer stay within two octaves.'
+          : 'Intervals from 2nds up to 7ths, such as M3 + m3. Both intervals and the answer stay within an octave.'
+      }
+      checked={wide}
+      onChange={(on) => onChange({ ...value, range: on ? 'twoOctaves' : 'octave' })}
+    />
   );
 }
 
@@ -149,15 +150,6 @@ const MINOR_FORM_OPTIONS: Option<MinorForm>[] = [
   },
 ];
 
-const SEVENTH_OPTIONS: Option<'triads' | 'sevenths'>[] = [
-  { value: 'triads', label: 'Triads', description: 'Answer with the root and quality.' },
-  {
-    value: 'sevenths',
-    label: 'Seventh chords',
-    description: 'Also answer with the quality of the 7th: major, minor, or diminished.',
-  },
-];
-
 function ChordOptionsPicker({ value, onChange }: { value: ChordOptions; onChange: (value: ChordOptions) => void }) {
   const selected = new Set(value.degrees);
 
@@ -177,11 +169,15 @@ function ChordOptionsPicker({ value, onChange }: { value: ChordOptions; onChange
           onChange={(minorForm) => onChange({ ...value, minorForm })}
         />
       )}
-      <OptionGroup
-        label="Chords"
-        options={SEVENTH_OPTIONS}
-        value={value.sevenths ? 'sevenths' : 'triads'}
-        onChange={(kind) => onChange({ ...value, sevenths: kind === 'sevenths' })}
+      <Switch
+        label="Include 7ths"
+        description={
+          value.sevenths
+            ? 'Seventh chords: also answer with the quality of the 7th (major, minor, or diminished).'
+            : 'Triads: answer with the root and quality.'
+        }
+        checked={value.sevenths}
+        onChange={(sevenths) => onChange({ ...value, sevenths })}
       />
       <section className="setting">
         <div className="setting-head">

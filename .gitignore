@@ -22,3 +22,8 @@ Thumbs.db
 
 # Test coverage
 coverage/
+
+# Android signing keys: never commit these
+*.jks
+*.keystore
+keystore.properties

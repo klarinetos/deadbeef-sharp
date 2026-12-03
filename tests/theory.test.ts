@@ -5,6 +5,9 @@ import {
   formatTones,
   intervalBetween,
   octavesCrossed,
+  intervalSize,
+  qualityNumberName,
+  type Quality,
   spelledIntervals,
   tonesLabel,
   transpose,
@@ -150,5 +153,36 @@ describe('spelledIntervals', () => {
       const ids = new Set(spelledIntervals(setting).map((pair) => pair.interval.id));
       expect(ids.size).toBe(INTERVALS.length);
     }
+  });
+});
+
+describe('intervalSize', () => {
+  it('sizes any quality and number, including ones the trainer does not ask about', () => {
+    expect(intervalSize('M', 3)).toBe(4);
+    expect(intervalSize('P', 5)).toBe(7);
+    expect(intervalSize('A', 3)).toBe(5);
+    expect(intervalSize('d', 7)).toBe(9);
+    expect(intervalSize('P', 8)).toBe(12);
+    expect(intervalSize('A', 11)).toBe(18);
+    expect(intervalSize('m', 13)).toBe(20);
+  });
+
+  it('agrees with every interval in the list', () => {
+    for (const interval of INTERVALS) {
+      expect(intervalSize(interval.id[0] as Quality, interval.number)).toBe(interval.semitones);
+    }
+  });
+
+  it('rejects qualities that do not exist for a number', () => {
+    expect(intervalSize('m', 5)).toBeUndefined();
+    expect(intervalSize('P', 3)).toBeUndefined();
+    expect(intervalSize('d', 1)).toBeUndefined();
+  });
+
+  it('names intervals', () => {
+    expect(qualityNumberName('M', 3)).toBe('Major 3rd');
+    expect(qualityNumberName('P', 8)).toBe('Perfect octave');
+    expect(qualityNumberName('A', 11)).toBe('Augmented 11th');
+    expect(qualityNumberName('P', 1)).toBe('Perfect unison');
   });
 });

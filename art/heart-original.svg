@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+  <!-- An original anatomical heart (front view), drawn from general anatomy for DEADBEEF♯.
+       Flat colours with simple highlight/shadow shapes, so it pixelates cleanly. -->
+
+  <!-- Back of the heart, seen under the aortic arch -->
+  <ellipse cx="262" cy="180" rx="64" ry="54" fill="#8a2131"/>
+  <!-- Pulmonary veins (right) -->
+  <rect x="316" y="224" width="64" height="20" rx="10" fill="#ec8a8d"/>
+  <rect x="320" y="250" width="56" height="18" rx="9" fill="#ec8a8d"/>
+
+  <!-- Aortic arch and its three branches -->
+  <rect x="208" y="40" width="20" height="66" rx="9" fill="#ec8a8d"/>
+  <rect x="246" y="28" width="20" height="72" rx="9" fill="#ec8a8d"/>
+  <rect x="286" y="40" width="20" height="70" rx="9" fill="#ec8a8d"/>
+  <path d="M200 244 C196 150 205 94 258 90 C308 86 326 122 326 210" fill="none" stroke="#f0a0a3" stroke-width="48"/>
+  <path d="M186 186 C188 130 210 104 252 100" fill="none" stroke="#fcc9c9" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- Superior and inferior vena cava -->
+  <rect x="88" y="54" width="48" height="166" rx="12" fill="#5e86d6"/>
+  <rect x="96" y="62" width="12" height="136" rx="6" fill="#9bbdf0"/>
+  <rect x="94" y="284" width="40" height="56" rx="10" fill="#5e86d6"/>
+
+  <!-- Right atrium (left side) and left atrial appendage (right side) -->
+  <path d="M104 170 C52 180 44 262 82 296 C112 318 152 290 158 248 C164 202 142 164 104 170 Z" fill="#a92a3a"/>
+  <path d="M310 212 C344 194 380 214 374 250 C368 276 336 274 322 256 Z" fill="#a92a3a"/>
+
+  <!-- Ventricles: base colour, a lit left side and a shaded right side -->
+  <path d="M126 214 C72 252 74 342 132 400 C172 440 220 470 256 474 C284 456 332 400 346 330 C356 280 348 240 322 216 C272 194 174 190 126 214 Z" fill="#e2574c"/>
+  <path d="M122 226 C86 262 88 334 134 386 C150 360 158 300 156 230 Z" fill="#f07b69"/>
+  <path d="M300 214 C330 236 344 270 340 330 C330 392 290 446 258 472 C280 420 300 340 300 214 Z" fill="#c13f3e"/>
+
+  <!-- Coronary vessels -->
+  <g fill="none" stroke="#962634" stroke-linecap="round">
+    <path d="M236 236 C216 300 224 392 254 466" stroke-width="8"/>
+    <path d="M226 300 C200 318 184 340 176 372" stroke-width="5"/>
+    <path d="M232 362 C258 374 280 382 300 400" stroke-width="5"/>
+  </g>
+
+  <!-- Pulmonary trunk, in front, rising to the right and splitting in two -->
+  <path d="M212 268 C220 214 252 184 298 168" fill="none" stroke="#5e86d6" stroke-width="48"/>
+  <path d="M292 166 C320 156 342 146 366 142" fill="none" stroke="#5e86d6" stroke-width="30" stroke-linecap="round"/>
+  <path d="M292 176 C316 188 334 198 358 204" fill="none" stroke="#5e86d6" stroke-width="24" stroke-linecap="round"/>
+  <path d="M202 244 C210 212 230 194 260 180" fill="none" stroke="#9bbdf0" stroke-width="10" stroke-linecap="round"/>
+</svg>

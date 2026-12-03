@@ -1,46 +1,39 @@
+/* Dark and teal, always dark. */
 :root {
-  --bg: #faf8f5;
-  --surface: #ffffff;
-  --surface-2: #f3efe9;
-  --border: #e5dfd6;
-  --text: #1c1917;
-  --muted: #6b635b;
-  --accent: #b45309;
-  --accent-hover: #92400e;
-  --accent-contrast: #ffffff;
-  --accent-soft: #fdf0dc;
-  --good: #15803d;
-  --good-soft: #e7f6ec;
-  --bad: #b91c1c;
-  --bad-soft: #fdecec;
-  --shadow: 0 1px 2px rgb(28 25 23 / 6%), 0 4px 16px rgb(28 25 23 / 5%);
+  --bg: #141210;
+  --surface: #1d1a17;
+  --surface-2: #26221e;
+  --border: #36302a;
+  --text: #f3efe9;
+  --muted: #a79e94;
+  --accent: #2dd4bf;
+  --accent-hover: #5eead4;
+  --accent-contrast: #021614;
+  --accent-soft: #15302c;
+  /* Start keeps a solid fill; selected options use the softer accent, so Start stays the brightest thing on screen. */
+  --go: #2dd4bf;
+  --go-hover: #5eead4;
+  --go-contrast: #021614;
+  --good: #a3e635;
+  --good-soft: #1c2a0c;
+  --bad: #f87171;
+  --bad-soft: #3b1717;
+  /* Right answer that scored no point, such as an unneeded switch in a challenge. */
+  --partial: #facc15;
+  --partial-soft: #332b0a;
+  --shadow: 0 1px 2px rgb(0 0 0 / 60%);
 
   --radius: 12px;
   --radius-small: 8px;
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
 
-  color-scheme: light dark;
+  color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #141210;
-    --surface: #1d1a17;
-    --surface-2: #26221e;
-    --border: #36302a;
-    --text: #f3efe9;
-    --muted: #a79e94;
-    --accent: #f59e0b;
-    --accent-hover: #fbbf24;
-    --accent-contrast: #1c1917;
-    --accent-soft: #3a2a12;
-    --good: #4ade80;
-    --good-soft: #15301f;
-    --bad: #f87171;
-    --bad-soft: #3b1717;
-    --shadow: 0 1px 2px rgb(0 0 0 / 30%);
-  }
+/* AMOLED black (a setting): a pitch-black background instead of the warm dark one. */
+:root.amoled {
+  --bg: #000;
 }
 
 *,
@@ -89,19 +82,114 @@ p {
     calc(64px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
 }
 
+/*
+ * The main menu is two full-screen pages side by side (Play and Settings), each scrolling
+ * on its own, so the pages carry the padding instead of the app.
+ */
+.app-settings {
+  padding: 0;
+}
+
+.pager {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+/* No scrollbars: the pages scroll by touch, wheel or keyboard, and a bar per page looks odd. */
+.pager-page {
+  scrollbar-width: none;
+}
+
+.pager::-webkit-scrollbar,
+.pager-page::-webkit-scrollbar {
+  display: none;
+}
+
+.pager-page {
+  flex: 0 0 100%;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  /* The bottom matches the gap under Start, so Back sits as low as Start does. */
+  padding: calc(24px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px))
+    calc(12px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* The Play page ends with the pinned Start bar, which carries its own bottom padding. */
+.pager-page:has(.start) {
+  padding-bottom: 0;
+}
+
+/* The header's own spacing, minus the gap the page already puts between items. */
+.settings > .app-header {
+  margin-bottom: 4px;
+}
+
+.page-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
 .app-header {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
   margin-bottom: 32px;
+}
+
+.app-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* The skull logo, to the right of the title on the main menu. */
+.app-header {
+  position: relative;
+}
+
+.logo-art {
+  flex-shrink: 1;
+  min-width: 0;
+  height: 96px;
+  width: auto;
+  max-width: 45%;
+  object-fit: contain;
+}
+
+@media (max-width: 480px) {
+  /* HeaderLogo sets top/height so it spans from the top of the title letters to the top of
+     "Question types", hanging into the header's bottom margin. It's out of the page flow from the
+     start, so measuring the text never sees a layout the logo has pushed around. */
+  .logo-art {
+    position: absolute;
+    top: 0;
+    right: 0;
+    max-width: none;
+    visibility: hidden;
+  }
+
+  .logo-art-hanging {
+    visibility: visible;
+  }
 }
 
 .logo {
   font-family: var(--font-mono);
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-size: clamp(2.5rem, 11vw, 3.5rem);
+  font-weight: 800;
   letter-spacing: 0.02em;
+  line-height: 1.1;
 }
 
 .logo-sharp {
@@ -187,6 +275,120 @@ p {
   gap: 8px;
 }
 
+.segmented-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  color: var(--muted);
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.icon-button:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.icon-button-badge {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* On/off settings: a label on the left, a sliding switch on the right. */
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.switch-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.switch-label {
+  font-weight: 600;
+}
+
+.switch-description {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 52px;
+  height: 30px;
+  padding: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  background: var(--muted);
+  border-radius: 50%;
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.switch[aria-checked='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.switch[aria-checked='true'] .switch-thumb {
+  background: var(--accent-contrast);
+  transform: translateX(22px);
+}
+
+/* A heading over several related settings, such as Input. */
+.setting-group {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.setting-group-title {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.explainer {
+  gap: 8px;
+}
+
+.explainer ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+}
+
 .segment {
   min-width: 56px;
   padding: 10px 16px;
@@ -202,9 +404,58 @@ p {
 }
 
 .segment[aria-checked='true'] {
-  background: var(--accent);
+  background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--accent-contrast);
+  color: var(--accent);
+}
+
+/* Number of questions: −10 −5 [count] +5 +10. */
+.count-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 420px;
+}
+
+/* The step buttons are solid: filled, with an outline the same colour as the fill. */
+.count-step {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  padding: 10px 2px;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.count-step:hover:not(:disabled),
+.count-step:active:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent);
+}
+
+.count-step:disabled {
+  opacity: 0.35;
+}
+
+/* The count itself sits in an outlined box. */
+.count-value {
+  flex: 1.3;
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .mode-grid {
@@ -398,7 +649,6 @@ p {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: -14px;
   padding: 12px 16px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -449,17 +699,92 @@ p {
   font-variant-numeric: tabular-nums;
 }
 
+
+/*
+ * Start, pinned to the bottom of the Play page's own scroll (so it slides away with the
+ * page), with the cards fading out beneath it.
+ */
 .start {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 16px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, var(--bg) 80%, transparent);
+}
+
+/* "Settings →" at the end of the main menu, and "← Back" at the end of Settings. */
+.page-link {
   display: flex;
   align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding-top: 8px;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-align: left;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.page-link-text {
+  flex: 1;
+}
+
+@media (hover: hover) {
+  .page-link:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+}
+
+.start-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 18px 24px;
+  background: var(--go);
+  color: var(--go-contrast);
+  border: none;
+  border-radius: var(--radius);
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: var(--shadow);
+  transition: background-color 0.15s, transform 0.1s;
+}
+
+/* The play triangle, about as tall as the capital letters. */
+.start-icon {
+  width: 0.9em;
+  height: 0.95em;
+  flex-shrink: 0;
+}
+
+.start-button:hover:not(:disabled) {
+  background: var(--go-hover);
+}
+
+.start-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.start-button:disabled {
+  opacity: 0.4;
 }
 
 .start-problem {
   color: var(--bad);
   font-size: 0.9375rem;
+  text-align: center;
 }
 
 /* Quiz */
@@ -502,6 +827,92 @@ p {
   transition: width 0.3s ease;
 }
 
+/* Pixel hearts: a sprint's lives. Empty or lost ones turn grey. */
+.heart {
+  display: block;
+  image-rendering: pixelated;
+  transition: filter 0.3s, opacity 0.3s;
+}
+
+.heart.is-empty {
+  filter: grayscale(1) brightness(1.7);
+  opacity: 0.35;
+}
+
+/* Choosing lives: tap a heart, like a star rating. */
+.lives-picker {
+  display: flex;
+  gap: 6px;
+}
+
+.lives-button {
+  padding: 4px;
+  background: none;
+  border: none;
+  border-radius: var(--radius-small);
+}
+
+/* The heart is 20×28 pixels: these sizes keep it at whole multiples. */
+.lives-button .heart {
+  width: 40px;
+  height: 56px;
+}
+
+/* Hovering a heart previews that many lives: it and every heart before it light up. */
+@media (hover: hover) {
+  .lives-button:hover .heart.is-empty,
+  .lives-button:has(~ .lives-button:hover) .heart.is-empty {
+    filter: grayscale(0.4);
+    opacity: 0.75;
+  }
+}
+
+.quiz-lives {
+  display: flex;
+  gap: 2px;
+}
+
+.quiz-lives .heart {
+  width: 20px;
+  height: 28px;
+}
+
+/* The progress bar (or a sprint's time bar) with the clock beside it. */
+.quiz-timer-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.quiz-timer-row .progress-track {
+  flex: 1;
+}
+
+/* A sprint's bar runs down smoothly with the clock. */
+.progress-fill.is-time {
+  transition: width 0.2s linear;
+}
+
+.quiz-clock {
+  min-width: 3.5ch;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.quiz-clock.is-warning {
+  color: var(--bad);
+}
+
+.results-time {
+  color: var(--muted);
+}
+
+.results-time strong {
+  color: var(--text);
+}
+
 .prompt-card {
   display: flex;
   flex-direction: column;
@@ -542,6 +953,10 @@ p {
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 
+.choices-list {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
 .choices-interval {
   grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
 }
@@ -550,8 +965,21 @@ p {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
-.choices-list {
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+.prompt-tip {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-style: italic;
+}
+
+.prompt-badge {
+  margin-top: 6px;
+  padding: 6px 12px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .answer-part {
@@ -560,12 +988,17 @@ p {
   gap: 8px;
 }
 
+/* On larger screens Check sits below the answer, on the left. */
 .check-row {
   display: flex;
+  flex-direction: row-reverse;
   align-items: center;
+  justify-content: flex-end;
   gap: 16px;
   flex-wrap: wrap;
 }
+
+
 
 .choice {
   display: flex;
@@ -601,9 +1034,9 @@ p {
 
 .choice.is-selected,
 .choice.is-selected:hover:not(:disabled) {
-  background: var(--accent);
+  background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--accent-contrast);
+  color: var(--accent);
 }
 
 .choice.is-correct {
@@ -627,8 +1060,45 @@ p {
   color: inherit;
 }
 
+/* After the answer on larger screens; phones move it above the answer (see the media query below). */
 .feedback-slot {
+  order: 1;
   min-height: 76px;
+}
+
+
+/*
+ * On phones, Check and the feedback sit above the answer, aligned right, so they're
+ * in easy thumb reach and Check and Next stay in the same spot. Check is bigger there too.
+ */
+@media (max-width: 480px) {
+  .feedback-slot {
+    order: 0;
+  }
+
+  .check-row {
+    flex-direction: row;
+    justify-content: flex-end;
+    /* As tall as the feedback that replaces it, so the answer area doesn't jump. */
+    min-height: 76px;
+  }
+
+  .left-handed .check-row {
+    flex-direction: row-reverse;
+  }
+
+  .check-button {
+    min-width: 160px;
+    padding: 14px 32px;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+}
+
+
+/* Questions answered with one tap have nothing here until they are answered. */
+.feedback-slot.is-empty {
+  display: none;
 }
 
 .feedback {
@@ -649,6 +1119,11 @@ p {
 .feedback.is-wrong {
   background: var(--bad-soft);
   border-color: var(--bad);
+}
+
+.feedback.is-partial {
+  background: var(--partial-soft);
+  border-color: var(--partial);
 }
 
 .feedback-text {
@@ -771,9 +1246,401 @@ p {
   flex-wrap: wrap;
 }
 
+/*
+ * Results screen: Play again and Change settings sit at the bottom of the screen, like
+ * Start on the settings screen. Short results leave space above them; long ones scroll
+ * underneath while the buttons stay pinned.
+ */
+.app-results {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-bottom: 0;
+}
+
+.app-results > main,
+.app-results .results {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.results-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: auto -16px 0;
+  padding: 16px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, var(--bg) 80%, transparent);
+}
+
+.results-actions .button {
+  flex: 1;
+  padding-left: 12px;
+  padding-right: 12px;
+  white-space: nowrap;
+}
+
+/* Tone and interval inputs */
+
+.answer-input-frame {
+  position: relative;
+  padding: 20px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+/*
+ * The octave button sits in a corner of the answer box: +6 / +7 at the top, −6 / −7 at the
+ * bottom, on the left (on the right with the left-handed setting).
+ */
+.toggle.octave-button {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 6px 10px;
+}
+
+.toggle.octave-button.is-down {
+  top: auto;
+  bottom: 12px;
+}
+
+.left-handed .toggle.octave-button {
+  left: auto;
+  right: 12px;
+}
+
+/* Keep the caption clear of the bottom corners, where −6 / −7 sits. Always when there's an
+   octave button, so the box doesn't change height as it flips between + and −. */
+.answer-input-frame:has(.octave-button) .answer-input-caption {
+  padding-inline: 64px;
+  text-wrap: balance;
+}
+
+/* Same at the top, where +6 / +7 sits next to the interval name. */
+.answer-input-frame:has(.octave-button) .interval-readout {
+  padding-inline: 64px;
+}
+.answer-input-frame.is-correct {
+  background: var(--good-soft);
+  border-color: var(--good);
+}
+
+.answer-input-frame.is-wrong {
+  background: var(--bad-soft);
+  border-color: var(--bad);
+}
+
+.answer-input-frame.is-partial {
+  background: var(--partial-soft);
+  border-color: var(--partial);
+}
+
+/* Keeps the counter in place when a unison or octave has no toggle. */
+.toggle-placeholder {
+  visibility: hidden;
+}
+
+.challenge-quality {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.challenge-quality-text {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.struck {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.challenge-quality-new {
+  color: var(--accent);
+}
+
+.switch-button {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--accent);
+  transition: background-color 0.15s, border-color 0.15s, transform 0.2s;
+}
+
+.switch-button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  transform: rotate(180deg);
+}
+
+.switch-button:disabled {
+  opacity: 0.5;
+}
+
+.answer-input {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/*
+ * Three equal-width columns: the counter sits in the exact middle, and its toggles
+ * (min/aug/dim, +½, or the challenge switch) go in the right-hand column.
+ */
+.answer-input-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.answer-input-controls > .counter {
+  grid-column: 2;
+}
+
+.answer-input-controls > :not(.counter) {
+  grid-column: 3;
+  justify-self: start;
+}
+
+/* Left-handed: the toggles (or the challenge switch) move to the left of the counter. */
+.left-handed .answer-input-controls > * {
+  grid-row: 1;
+}
+
+.left-handed .answer-input-controls > :not(.counter) {
+  grid-column: 1;
+  justify-self: end;
+}
+
+.left-handed .toggle-group {
+  align-items: flex-end;
+}
+
+/* The live name of the interval being built, such as "Perfect 5th". */
+.interval-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.interval-readout-name {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.interval-readout-note {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.answer-input-caption {
+  font-size: 0.875rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.counter {
+  display: flex;
+  flex-direction: column;
+  width: 240px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.counter-arrow {
+  height: 48px;
+  background: var(--surface-2);
+  border: none;
+  font-size: 1rem;
+  transition: background-color 0.15s;
+}
+
+.counter-arrow:disabled {
+  opacity: 0.3;
+}
+
+.counter-value {
+  display: grid;
+  place-items: center;
+  min-height: 72px;
+  padding: 4px;
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.toggle-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toggle {
+  min-width: 104px;
+  min-height: 56px;
+  padding: 8px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.toggle[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media (hover: hover) {
+  .counter-arrow:hover:not(:disabled),
+  .toggle:hover:not(:disabled):not([aria-pressed='true']) {
+    background: var(--accent-soft);
+  }
+}
+
 @media (max-width: 480px) {
   .choices-tones {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* Keep the centred counter and the side column inside a phone-width answer box. */
+  .answer-input-frame {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .answer-input-controls {
+    gap: 8px;
+  }
+
+  .counter {
+    width: 156px;
+  }
+
+  /* The +½ and min/aug/dim toggles fill their side column, up to a comfortable size. */
+  .answer-input-controls > .toggle-group {
+    width: 100%;
+  }
+
+  .answer-input-controls .toggle:not(.octave-button):not(.toggle-placeholder) {
+    width: 100%;
+    max-width: 112px;
+    min-width: 72px;
+    min-height: 68px;
+    padding: 8px 6px;
+    font-size: 1.25rem;
+  }
+
+  /*
+   * Questions too tall for the screen (such as Degree to chord) get a tighter quiz screen,
+   * so the question and every answer row fit without scrolling: a smaller logo, less
+   * padding, and shorter buttons. QuizScreen adds the class only when needed.
+   */
+  .app-quiz:has(.quiz.compact) {
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-quiz:has(.quiz.compact) .app-header {
+    margin-bottom: 12px;
+  }
+
+  .app-quiz:has(.quiz.compact) .logo {
+    font-size: 1.75rem;
+  }
+
+  .app-quiz:has(.quiz.compact) .tagline {
+    display: none;
+  }
+
+  .quiz.compact {
+    gap: 10px;
+  }
+
+  .quiz.compact .prompt-card {
+    gap: 4px;
+    padding: 14px 12px;
+  }
+
+  .quiz.compact .prompt {
+    font-size: 1.625rem;
+  }
+
+  .quiz.compact .prompt-hint {
+    font-size: 0.9375rem;
+  }
+
+  .quiz.compact .answer-part {
+    gap: 4px;
+  }
+
+  .quiz.compact .check-row,
+  .quiz.compact .feedback-slot {
+    min-height: 0;
+  }
+
+  .quiz.compact .check-button {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .quiz.compact .choices {
+    gap: 6px;
+  }
+
+  .quiz.compact .choice {
+    min-height: 42px;
+    padding: 4px;
+  }
+
+  /* Answer rows of three or fewer fit on one line; longer ones, like the four qualities, go 2 × 2. */
+  .quiz.compact .choices-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .quiz.compact .choices-list:has(> :nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .challenge-quality-text {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 0.875rem;
+  }
+
+  .switch-button {
+    width: 48px;
+    height: 48px;
   }
 
   .choice-label {

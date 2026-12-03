@@ -33,6 +33,16 @@ export const MODES: readonly Mode[] = [
     description: 'Given a number of tones, name the interval that spans it.',
   },
   {
+    id: 'intervalAddition',
+    title: 'Interval addition',
+    description: 'Add two intervals, such as M3 + m3.',
+  },
+  {
+    id: 'intervalSubtraction',
+    title: 'Interval subtraction',
+    description: 'Subtract one interval from another, such as P5 − M3.',
+  },
+  {
     id: 'degreeToChord',
     title: 'Degree to chord',
     description: 'Given a key and a degree, such as the dominant of D major, name the chord.',

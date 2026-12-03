@@ -95,9 +95,79 @@ export function formatTones(semitones: number): string {
   return whole === 0 ? half : `${whole}${half}`;
 }
 
-/** Like formatTones, with the unit: "½ tone", "1 tone", "1½ tones". */
+/** Like formatTones, with the unit: "½ tone", "1 tone", "1½ tones", "0 tones". */
 export function tonesLabel(semitones: number): string {
-  return `${formatTones(semitones)} ${semitones <= 2 ? 'tone' : 'tones'}`;
+  return `${formatTones(semitones)} ${semitones === 1 || semitones === 2 ? 'tone' : 'tones'}`;
+}
+
+/** P perfect, M major, m minor, A augmented, d diminished. */
+export type Quality = 'P' | 'M' | 'm' | 'A' | 'd';
+
+const QUALITY_WORDS: Record<Quality, string> = {
+  P: 'Perfect',
+  M: 'Major',
+  m: 'Minor',
+  A: 'Augmented',
+  d: 'Diminished',
+};
+
+/** Semitones in the major or perfect interval of each simple number, unison to 7th. */
+const BASE_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
+
+/** Unisons, 4ths, 5ths, and their octave compounds are perfect; the rest are major or minor. */
+export function isPerfectNumber(number: number): boolean {
+  return [1, 4, 5].includes(((number - 1) % 7) + 1);
+}
+
+/**
+ * Semitones in any interval spelled by quality and number, such as A3 (5) or d7 (9),
+ * including ones the trainer doesn't ask about. Undefined when the combination isn't
+ * an interval at all, such as a minor 5th or a perfect 3rd.
+ */
+export function intervalSize(quality: Quality, number: number): number | undefined {
+  if (!Number.isInteger(number) || number < 1) return undefined;
+  const base = BASE_SEMITONES[(number - 1) % 7] + 12 * Math.floor((number - 1) / 7);
+  const offsets: Partial<Record<Quality, number>> = isPerfectNumber(number)
+    ? { P: 0, A: 1, d: -1 }
+    : { M: 0, m: -1, A: 1, d: -2 };
+  const offset = offsets[quality];
+  if (offset === undefined) return undefined;
+  const size = base + offset;
+  return size >= 0 ? size : undefined;
+}
+
+function ordinal(number: number): string {
+  const tens = number % 100;
+  if (tens >= 11 && tens <= 13) return `${number}th`;
+  return `${number}${{ 1: 'st', 2: 'nd', 3: 'rd' }[number % 10] ?? 'th'}`;
+}
+
+/** "unison", "3rd", "octave", "10th", "double octave". */
+export function numberName(number: number): string {
+  if (number === 1) return 'unison';
+  if (number === 8) return 'octave';
+  if (number === 15) return 'double octave';
+  return ordinal(number);
+}
+
+/** "Major 3rd", "Perfect octave", "Augmented 11th". */
+export function qualityNumberName(quality: Quality, number: number): string {
+  return `${QUALITY_WORDS[quality]} ${numberName(number)}`;
+}
+
+/** The interval in the trainer's list with this number and size, if any. */
+export function intervalWith(number: number, semitones: number): Interval | undefined {
+  return INTERVALS.find((interval) => interval.number === number && interval.semitones === semitones);
+}
+
+/** The number and size of two intervals stacked: a 3rd on a 3rd is a 5th. */
+export function addIntervals(a: Interval, b: Interval): { number: number; semitones: number } {
+  return { number: a.number + b.number - 1, semitones: a.semitones + b.semitones };
+}
+
+/** The number and size left when `b` is taken away from `a`: a 5th minus a 3rd is a 3rd. */
+export function subtractIntervals(a: Interval, b: Interval): { number: number; semitones: number } {
+  return { number: a.number - b.number + 1, semitones: a.semitones - b.semitones };
 }
 
 export interface SpelledInterval {

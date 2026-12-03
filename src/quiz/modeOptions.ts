@@ -1,6 +1,7 @@
 import { INTERVALS, SIMPLE_INTERVALS, type Interval } from '../theory/intervals';
 import { DEGREES, type MinorForm } from '../theory/keys';
 import type {
+  ArithmeticRange,
   IntervalOptions,
   KeySetting,
   ModeId,
@@ -11,6 +12,7 @@ import type {
 } from './types';
 
 export const TONE_RANGES: readonly ToneRange[] = ['octave', 'thirteenth', 'twoOctaves'];
+export const ARITHMETIC_RANGES: readonly ArithmeticRange[] = ['octave', 'twoOctaves'];
 export const NUMBER_FILTERS: readonly NumberFilter[] = ['all', 'odd', 'even'];
 export const KEY_SETTINGS: readonly KeySetting[] = ['major', 'minor', 'both'];
 export const MINOR_FORMS: readonly MinorForm[] = ['harmonic', 'natural'];
@@ -27,7 +29,7 @@ export const DEGREE_LABELS: Record<number, string> = {
 };
 
 /** The largest interval number each range reaches. */
-const RANGE_MAX_NUMBER: Record<ToneRange, number> = { octave: 7, thirteenth: 13, twoOctaves: 14 };
+export const RANGE_MAX_NUMBER: Record<ToneRange, number> = { octave: 7, thirteenth: 13, twoOctaves: 14 };
 
 export const RANGE_LABELS: Record<ToneRange, string> = {
   octave: 'Within an octave',
@@ -47,11 +49,17 @@ export const DEFAULT_MODE_OPTIONS: ModeOptions = {
   notesToTones: { range: 'octave', numbers: 'all' },
   intervalToTones: { range: 'octave', numbers: 'all' },
   tonesToInterval: { range: 'octave', numbers: 'all' },
+  intervalAddition: { range: 'octave' },
+  intervalSubtraction: { range: 'octave' },
   degreeToChord: { keys: 'major', minorForm: 'harmonic', sevenths: false, degrees: [...DEGREES] },
 };
 
 export function isIntervalMode(id: ModeId): id is 'findNote' | 'nameInterval' {
   return id === 'findNote' || id === 'nameInterval';
+}
+
+export function isArithmeticMode(id: ModeId): id is 'intervalAddition' | 'intervalSubtraction' {
+  return id === 'intervalAddition' || id === 'intervalSubtraction';
 }
 
 /** The intervals selected for an interval question type, smallest first. */
@@ -91,6 +99,7 @@ export function modeSummary(id: ModeId, options: ModeOptions): string {
     if (degrees.length < DEGREES.length) parts.push(`${degrees.length} of 7 degrees`);
     return parts.join(', ');
   }
+  if (isArithmeticMode(id)) return RANGE_LABELS[options[id].range];
   const { range, numbers } = options[id];
   return numbers === 'all' ? RANGE_LABELS[range] : `${RANGE_LABELS[range]}, ${NUMBER_LABELS[numbers].toLowerCase()}`;
 }

@@ -1,49 +1,113 @@
 import { useState } from 'react';
 import { modeSummary } from '../quiz/modeOptions';
-import { MODES, MODE_IDS, modeTitle } from '../quiz/modes';
-import { MAX_WEIGHT, startProblem } from '../quiz/settings';
-import type {
-  AccidentalSetting,
-  ModeId,
-  NamingSetting,
-  Order,
-  QuestionCount,
-  Settings,
-} from '../quiz/types';
-import { ModeCard } from './ModeCard';
+import { MODES, MODE_IDS } from '../quiz/modes';
+import {
+  COUNT_MAX,
+  COUNT_MIN,
+  MAX_LIVES,
+  SPRINT_MAX,
+  SPRINT_MIN,
+  startProblem,
+  stepCount,
+  stepSprint,
+} from '../quiz/settings';
+import { formatClock } from '../quiz/timer';
+import type { GameMode, ModeId, Order, Settings } from '../quiz/types';
+import { AppHeader } from './AppHeader';
+import { MenuPager } from './MenuPager';
+import { GearIcon, ModeCard } from './ModeCard';
 import { ModeOptionsDialog } from './ModeOptionsDialog';
+import { OptionsScreen } from './OptionsScreen';
 import { OptionGroup, type Option } from './OptionGroup';
+import { OrderOptionsDialog } from './OrderOptionsDialog';
+import { PixelHeart } from './PixelHeart';
+import { Switch } from './Switch';
 
-const ORDER_OPTIONS: Option<Order>[] = [
-  { value: 'roundRobin', label: 'Round robin', description: 'Cycle through the selected types in order.' },
-  { value: 'uniform', label: 'Random', description: 'Pick a type at random each time, all equally likely.' },
-  { value: 'weighted', label: 'Custom odds', description: 'Pick a type at random, using odds you set.' },
-];
+function orderOptions(customOdds: boolean): Option<Order>[] {
+  return [
+    {
+      value: 'roundRobin',
+      label: 'Round robin',
+      description: 'Cycle through the selected types in order.',
+    },
+    {
+      value: 'random',
+      label: 'Random',
+      description: customOdds
+        ? 'Pick a type at random each time, using your custom odds.'
+        : 'Pick a type at random each time.',
+    },
+  ];
+}
 
-const COUNT_OPTIONS: Option<QuestionCount>[] = [
-  { value: 5, label: '5' },
-  { value: 10, label: '10' },
-  { value: 20, label: '20' },
-  { value: 50, label: '50' },
-  { value: 'infinite', label: '∞', description: 'Keep going until you press End.' },
-];
-
-const NAMING_OPTIONS: Option<NamingSetting>[] = [
-  { value: 'letters', label: 'C D E', description: 'Letter names: C D E F G A B.' },
-  { value: 'solfege', label: 'Do Re Mi', description: 'Solfège: Do Re Mi Fa Sol La Si.' },
-  { value: 'both', label: 'Both', description: 'Each question uses letters or solfège, chosen at random.' },
-];
-
-const ACCIDENTAL_OPTIONS: Option<AccidentalSetting>[] = [
-  { value: 'sharps', label: 'Sharps ♯', description: 'Only naturals and sharps, such as C♯ and F♯.' },
-  { value: 'flats', label: 'Flats ♭', description: 'Only naturals and flats, such as B♭ and E♭.' },
-  { value: 'both', label: 'Both', description: 'Sharps and flats can appear in the same question.' },
+const GAME_MODE_OPTIONS: Option<GameMode>[] = [
   {
-    value: 'random',
-    label: 'Random',
-    description: 'Each question uses only sharps or only flats, chosen at random.',
+    value: 'classic',
+    label: 'Classic',
+    description: 'A set number of questions, against the clock.',
+  },
+  {
+    value: 'sprint',
+    label: 'Sprint',
+    description: 'Answer as many as you can before time runs out.',
   },
 ];
+
+interface StepperProps {
+  labelledBy: string;
+  value: number;
+  display: string;
+  /** The step sizes, smallest first: buttons for each go on both sides, the biggest outermost. */
+  steps: readonly number[];
+  min: number;
+  max: number;
+  /** The new value after a step, already kept within min and max. */
+  step: (value: number, delta: number) => number;
+  /** Button text, such as "+5" or "+30 s". */
+  stepLabel: (delta: number) => string;
+  /** What a button does, for screen readers, such as "Add 5 questions". */
+  stepDescription: (delta: number) => string;
+  onChange: (value: number) => void;
+}
+
+/** A value in a box with −/+ buttons around it, such as −10 −5 [20] +5 +10. */
+function Stepper({
+  labelledBy,
+  value,
+  display,
+  steps,
+  min,
+  max,
+  step,
+  stepLabel,
+  stepDescription,
+  onChange,
+}: StepperProps) {
+  const deltas = [...steps.map((size) => -size).reverse(), ...steps];
+  const button = (delta: number) => (
+    <button
+      key={delta}
+      type="button"
+      className="segment count-step"
+      aria-label={stepDescription(delta)}
+      disabled={delta > 0 ? value >= max : value <= min}
+      onClick={() => onChange(step(value, delta))}
+    >
+      {stepLabel(delta)}
+    </button>
+  );
+  return (
+    <div className="count-stepper" role="group" aria-labelledby={labelledBy}>
+      {deltas.filter((delta) => delta < 0).map(button)}
+      <output className="count-value" aria-live="polite">
+        {display}
+      </output>
+      {deltas.filter((delta) => delta > 0).map(button)}
+    </div>
+  );
+}
+
+const signed = (delta: number, text: string) => `${delta > 0 ? '+' : '−'}${text}`;
 
 interface SettingsScreenProps {
   settings: Settings;
@@ -54,6 +118,7 @@ interface SettingsScreenProps {
 export function SettingsScreen({ settings, onChange, onStart }: SettingsScreenProps) {
   const problem = startProblem(settings);
   const [optionsFor, setOptionsFor] = useState<ModeId | null>(null);
+  const [orderOptionsOpen, setOrderOptionsOpen] = useState(false);
 
   function update<K extends keyof Settings>(key: K, value: Settings[K]) {
     onChange({ ...settings, [key]: value });
@@ -67,15 +132,9 @@ export function SettingsScreen({ settings, onChange, onStart }: SettingsScreenPr
     update('modes', modes);
   }
 
-  function changeWeight(id: ModeId, delta: number) {
-    const weight = Math.min(MAX_WEIGHT, Math.max(0, settings.weights[id] + delta));
-    update('weights', { ...settings.weights, [id]: weight });
-  }
-
-  const totalWeight = settings.modes.reduce((sum, id) => sum + settings.weights[id], 0);
-
-  return (
+  const playPage = (goTo: (pageId: string) => void) => (
     <div className="settings">
+      <AppHeader logo />
       <section className="setting">
         <h2 className="setting-label">Question types</h2>
         <div className="mode-grid">
@@ -102,70 +161,155 @@ export function SettingsScreen({ settings, onChange, onStart }: SettingsScreenPr
         />
       )}
 
-      <OptionGroup label="Order" options={ORDER_OPTIONS} value={settings.order} onChange={(v) => update('order', v)} />
+      <OptionGroup
+        label="Order"
+        options={orderOptions(settings.customOdds)}
+        value={settings.order}
+        onChange={(v) => update('order', v)}
+        trailing={
+          settings.order === 'random' && (
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Random order options"
+              title="Random order options"
+              onClick={() => setOrderOptionsOpen(true)}
+            >
+              <GearIcon />
+              {settings.customOdds && <span className="icon-button-badge">Custom odds</span>}
+            </button>
+          )
+        }
+      />
 
-      {settings.order === 'weighted' && (
-        <section className="weights" aria-label="Odds for each question type">
-          {settings.modes.map((id) => {
-            const weight = settings.weights[id];
-            const title = modeTitle(id);
-            const percent = totalWeight > 0 ? Math.round((weight / totalWeight) * 100) : 0;
-            return (
-              <div className="weight-row" key={id}>
-                <span className="weight-name">{title}</span>
-                <div className="stepper">
-                  <button
-                    type="button"
-                    aria-label={`Lower odds for ${title}`}
-                    disabled={weight === 0}
-                    onClick={() => changeWeight(id, -1)}
-                  >
-                    −
-                  </button>
-                  <span className="stepper-value" aria-live="polite">
-                    {weight}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label={`Raise odds for ${title}`}
-                    disabled={weight === MAX_WEIGHT}
-                    onClick={() => changeWeight(id, 1)}
-                  >
-                    +
-                  </button>
-                </div>
-                <span className="weight-percent">{percent}%</span>
-              </div>
-            );
-          })}
-        </section>
+      {orderOptionsOpen && (
+        <OrderOptionsDialog settings={settings} onChange={onChange} onClose={() => setOrderOptionsOpen(false)} />
       )}
 
       <OptionGroup
-        label="Number of questions"
-        options={COUNT_OPTIONS}
-        value={settings.count}
-        onChange={(v) => update('count', v)}
-      />
-      <OptionGroup
-        label="Note names"
-        options={NAMING_OPTIONS}
-        value={settings.naming}
-        onChange={(v) => update('naming', v)}
-      />
-      <OptionGroup
-        label="Accidentals"
-        options={ACCIDENTAL_OPTIONS}
-        value={settings.accidentals}
-        onChange={(v) => update('accidentals', v)}
+        label="Game mode"
+        options={GAME_MODE_OPTIONS}
+        value={settings.gameMode}
+        onChange={(v) => update('gameMode', v)}
       />
 
+      {settings.gameMode === 'sprint' && (
+        <section className="setting">
+          <h2 className="setting-label" id="time-label">
+            Time limit
+          </h2>
+          <Stepper
+            labelledBy="time-label"
+            value={settings.sprintSeconds}
+            display={formatClock(settings.sprintSeconds * 1000)}
+            steps={[30, 60]}
+            min={SPRINT_MIN}
+            max={SPRINT_MAX}
+            step={stepSprint}
+            stepLabel={(delta) => signed(delta, Math.abs(delta) === 60 ? '1 min' : `${Math.abs(delta)} s`)}
+            stepDescription={(delta) =>
+              `${delta > 0 ? 'Add' : 'Take off'} ${Math.abs(delta) === 60 ? 'a minute' : `${Math.abs(delta)} seconds`}`
+            }
+            onChange={(seconds) => update('sprintSeconds', seconds)}
+          />
+        </section>
+      )}
+
+      {settings.gameMode === 'sprint' && (
+        <section className="setting">
+          <h2 className="setting-label" id="lives-label">
+            Lives
+          </h2>
+          <div className="lives-picker" role="radiogroup" aria-labelledby="lives-label">
+            {Array.from({ length: MAX_LIVES }, (_, i) => i + 1).map((lives) => (
+              <button
+                key={lives}
+                type="button"
+                role="radio"
+                aria-checked={settings.sprintLives === lives}
+                aria-label={lives === 1 ? '1 life' : `${lives} lives`}
+                className="lives-button"
+                onClick={() => update('sprintLives', lives)}
+              >
+                <PixelHeart className={`heart ${lives <= settings.sprintLives ? '' : 'is-empty'}`} />
+              </button>
+            ))}
+          </div>
+          <p className="setting-help">
+            Each wrong answer costs a life.{' '}
+            {settings.sprintLives === 1
+              ? 'One mistake and the sprint is over.'
+              : `Lose ${settings.sprintLives === 2 ? 'both' : `all ${settings.sprintLives}`} and the sprint is over.`}
+          </p>
+        </section>
+      )}
+
+      {settings.gameMode === 'classic' && (
+        <section className="setting">
+          <h2 className="setting-label" id="count-label">
+            Number of questions
+          </h2>
+          <Switch
+            label="Unlimited"
+            description={
+              settings.unlimited ? 'Keep going until you press End.' : 'Stop after a set number of questions.'
+            }
+            checked={settings.unlimited}
+            onChange={(unlimited) => update('unlimited', unlimited)}
+          />
+          {!settings.unlimited && (
+            <Stepper
+              labelledBy="count-label"
+              value={settings.count}
+              display={String(settings.count)}
+              steps={[5, 10]}
+              min={COUNT_MIN}
+              max={COUNT_MAX}
+              step={stepCount}
+              stepLabel={(delta) => signed(delta, String(Math.abs(delta)))}
+              stepDescription={(delta) => `${delta > 0 ? 'Add' : 'Remove'} ${Math.abs(delta)} questions`}
+              onChange={(count) => update('count', count)}
+            />
+          )}
+        </section>
+      )}
+
+      <button type="button" className="page-link" onClick={() => goTo('settings')}>
+        <GearIcon />
+        <span className="page-link-text">Settings</span>
+        <span aria-hidden="true">→</span>
+      </button>
+
+      {/* Inside the page, so it slides away with it; pinned to the bottom of the page's scroll. */}
       <div className="start">
-        <button type="button" className="button primary large" disabled={problem !== null} onClick={onStart}>
+        {problem && <p className="start-problem">{problem}</p>}
+        <button type="button" className="start-button" disabled={problem !== null} onClick={onStart}>
+          <svg className="start-icon" viewBox="0 0 20 22" aria-hidden="true">
+            {/* A play triangle with rounded corners. */}
+            <path
+              d="M3 3.2v15.6c0 1.5 1.6 2.4 2.9 1.7l13-7.8c1.2-.7 1.2-2.6 0-3.3l-13-7.9C4.6.7 3 1.7 3 3.2z"
+              fill="currentColor"
+            />
+          </svg>
           Start
         </button>
-        {problem && <p className="start-problem">{problem}</p>}
       </div>
     </div>
+  );
+
+  return (
+    <MenuPager
+      pages={[
+        { id: 'play', label: 'Play', content: playPage },
+        {
+          id: 'settings',
+          label: 'Settings',
+          content: (goTo) => (
+            // Back means done with Settings: it opens at the top next time. Swiping away keeps its place.
+            <OptionsScreen settings={settings} onChange={onChange} onBack={() => goTo('play', { forget: true })} />
+          ),
+        },
+      ]}
+    />
   );
 }

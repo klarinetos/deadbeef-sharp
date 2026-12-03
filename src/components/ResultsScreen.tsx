@@ -1,8 +1,10 @@
 import { MODES } from '../quiz/modes';
+import { formatDuration, formatLimit, type SessionTiming } from '../quiz/timer';
 import type { AnswerRecord } from '../quiz/types';
 
 interface ResultsScreenProps {
   records: AnswerRecord[];
+  timing: SessionTiming;
   onPlayAgain: () => void;
   onChangeSettings: () => void;
 }
@@ -11,7 +13,7 @@ function percent(correct: number, total: number): number {
   return total === 0 ? 0 : Math.round((correct / total) * 100);
 }
 
-export function ResultsScreen({ records, onPlayAgain, onChangeSettings }: ResultsScreenProps) {
+export function ResultsScreen({ records, timing, onPlayAgain, onChangeSettings }: ResultsScreenProps) {
   const total = records.length;
   const correct = records.filter((record) => record.correct).length;
   const missed = records.filter((record) => !record.correct);
@@ -35,6 +37,23 @@ export function ResultsScreen({ records, onPlayAgain, onChangeSettings }: Result
             : missed.length === 0
               ? 'Perfect score.'
               : `${percent(correct, total)}% correct`}
+        </p>
+        <p className="results-time">
+          {timing.mode === 'sprint' ? (
+            <>
+              Sprint · <strong>{formatLimit((timing.limitMs ?? 0) / 1000)}</strong>
+              {timing.outOfLives ? (
+                <> · out of lives after {formatDuration(timing.elapsedMs)}</>
+              ) : (
+                timing.elapsedMs < (timing.limitMs ?? 0) && <> · ended after {formatDuration(timing.elapsedMs)}</>
+              )}
+            </>
+          ) : (
+            <>
+              Time <strong>{formatDuration(timing.elapsedMs)}</strong>
+              {total > 0 && <> · {formatDuration(timing.elapsedMs / total)} per question</>}
+            </>
+          )}
         </p>
       </section>
 
@@ -76,12 +95,12 @@ export function ResultsScreen({ records, onPlayAgain, onChangeSettings }: Result
         </section>
       )}
 
-      <div className="actions">
-        <button type="button" className="button primary large" onClick={onPlayAgain}>
-          Play again
-        </button>
+      <div className="actions results-actions">
         <button type="button" className="button ghost large" onClick={onChangeSettings}>
           Change settings
+        </button>
+        <button type="button" className="button primary large" onClick={onPlayAgain}>
+          Play again
         </button>
       </div>
     </div>
