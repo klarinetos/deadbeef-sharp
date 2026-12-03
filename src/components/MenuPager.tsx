@@ -55,6 +55,30 @@ export function MenuPager({ pages }: { pages: readonly MenuPage[] }) {
     el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' });
   };
 
+  // The phone's back button (and the browser's) goes from another page back to the first one.
+  // Leaving the first page adds a history entry; back pops it, which slides home like the Back
+  // button does. The Android app's back button walks the page's history like a browser.
+  const indexRef = useRef(index);
+  indexRef.current = index;
+  useEffect(() => {
+    const onMenuPage = (history.state as { menuPage?: string } | null)?.menuPage;
+    if (index > 0 && !onMenuPage) history.pushState({ menuPage: pages[index]!.id }, '');
+    // Back home by swiping or tapping: drop the entry, so back then leaves the menu as usual.
+    if (index === 0 && onMenuPage) history.back();
+    // Only when the page changes; `pages` is rebuilt on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index]);
+  useEffect(() => {
+    const onPop = () => {
+      const el = track.current;
+      if (!el || indexRef.current === 0) return;
+      forget.current = indexRef.current;
+      el.scrollTo({ left: 0, behavior: 'smooth' });
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   return (
     <div className="pager" ref={track}>
       {pages.map((page, i) => (

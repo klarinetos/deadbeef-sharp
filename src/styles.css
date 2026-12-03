@@ -852,10 +852,10 @@ p {
   border-radius: var(--radius-small);
 }
 
-/* The heart is 20×28 pixels: these sizes keep it at whole multiples. */
+/* The heart is 18×18 pixels: these sizes keep it at whole multiples. */
 .lives-button .heart {
-  width: 40px;
-  height: 56px;
+  width: 36px;
+  height: 36px;
 }
 
 /* Hovering a heart previews that many lives: it and every heart before it light up. */
@@ -873,8 +873,8 @@ p {
 }
 
 .quiz-lives .heart {
-  width: 20px;
-  height: 28px;
+  width: 18px;
+  height: 18px;
 }
 
 /* The progress bar (or a sprint's time bar) with the clock beside it. */

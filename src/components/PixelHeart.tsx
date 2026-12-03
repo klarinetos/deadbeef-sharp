@@ -1,38 +1,29 @@
 /**
- * A 20×28 pixel-art anatomical heart, used for a sprint's lives. It's an original drawing
- * (art/heart-original.svg), pixelated by taking each cell's most common colour, then touched
- * up by hand: blue venae cavae and pulmonary trunk, a pink aortic arch with its branches, dark
- * red atria, pink pulmonary veins, and a red body lit from the left with a coronary vessel.
+ * An 18×18 pixel-art anatomical heart, used for a sprint's lives. It's an original drawing
+ * (art/heart-original.svg), squashed to 72% of its height so the heart is about square, then
+ * pixelated by taking each cell's most common colour and touched up by hand: blue venae cavae
+ * and pulmonary trunk, a pink aortic arch, dark red atria, and a red body lit from the left with
+ * a coronary vessel.
  */
 const GRID = [
-  '............b.......',
-  '.........bb.b.b.....',
-  '..fee....bbcccb.....',
-  '..fee....ccccccc....',
-  '..fee....ccdccccc...',
-  '..fee...cdccacccc...',
-  '..fee...dccaaaccceee',
-  '..fee...dccaaaeeeeee',
-  '..fee..cccaaeeeeee..',
-  '..ggg..dccaeeeeeec..',
-  '.ggggg.cccfeeeeeeee.',
-  'ggggghhhhfeeehhhgee.',
-  'ggghhhhhhfeehhhjhggg',
-  'gggiiihheeeehhhjjhgg',
-  'gghiiihheekhhhhjjhgg',
-  'gghiiihhhhkhhhhjjh..',
-  '.giiiihhhhkhhhhjjh..',
-  '..iiiihhhkkhhhhjjh..',
-  '..hiiihhkhkhhhhjjj..',
-  '..hiiihkhhkhhhhjjj..',
-  '...iihhhhhhkkkjjj...',
-  '...hihhhhhhkhhkjj...',
-  '....hhhhhhhkhhjjj...',
-  '.....hhhhhhhkhjj....',
-  '......hhhhhhkhjj....',
-  '.......hhhhhkjj.....',
-  '........hhhhhj......',
-  '..........hhh.......',
+  '...........b......',
+  '..ee....bbcccb....',
+  '..fe....ccccccc...',
+  '..fe...cdccacccc..',
+  '..fe...dccaaacceee',
+  '..fe...dcaaeeeee..',
+  '.gggg..cceeeeeeee.',
+  'gggghhhhfeeehhhge.',
+  'gggiihhheeehhjjhgg',
+  'ggiiihhhekhhhjjhg.',
+  '.giiihhhhkhhhjjj..',
+  '..iiihhhhkhhhjjj..',
+  '..hiihhhhkhhhjjj..',
+  '...iihhhhhkhhjjh..',
+  '...hhhhhhhkhhjj...',
+  '.....hhhhhkhjj....',
+  '.......hhhhhj.....',
+  '.........hhh......',
 ];
 
 const PALETTE: Record<string, string> = {
